@@ -3,6 +3,8 @@ services:
     image: airflow:v0
     container_name: airflow
     hostname: airflow
+    env_file:
+      - ./.env
     ports:
       - 8080:8080
     environment:
