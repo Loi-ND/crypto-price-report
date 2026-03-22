@@ -1,0 +1,30 @@
+services:
+  airflow:
+    image: airflow:v0
+    container_name: airflow
+    hostname: airflow
+    ports:
+      - 8080:8080
+    environment:
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
+      - AIRFLOW__CORE__TEST_CONNECTION=Enabled
+    volumes:
+      - ./entrypoint.sh:/entrypoint.sh
+      - ./src/airflow:/workspace/airflow
+    entrypoint: ["/bin/bash", "-c", "/entrypoint.sh"]
+
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    hostname: postgres
+    ports:
+      - 5432:5432
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow 
+      POSTGRES_DB: airflow 
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+volumes:
+  postgres_data:
+    driver: local
