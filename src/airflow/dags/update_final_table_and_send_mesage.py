@@ -175,18 +175,40 @@ with DAG(
     schedule="@daily",
     catchup=False
 ) as dag:
-    task1 = PythonOperator(
+
+    task1 = SQLExecuteQueryOperator(
+        task_id="update_final_table",
+        conn_id="postgres",
+        sql="""
+            MERGE INTO dwh.final_table ft USING
+            (
+                SELECT DISTINCT ON (rd.crypto_type)
+                rd.crypto_type,
+                rd.usd,
+                DATE(to_timestamp(rd.last_updated_at)) AS date
+                FROM raw.raw_data rd
+                ORDER BY rd.crypto_type, rd.last_updated_at DESC
+            ) rd
+            ON ft.crypto_type = rd.crypto_type AND ft.date = rd.date
+            WHEN NOT MATCHED THEN
+	            INSERT (crypto_type, usd, date) VALUES (rd.crypto_type, rd.usd, rd.date);
+            """,
+        retries=3,
+        retry_delay=timedelta(minutes=2)
+    )
+
+    task2 = PythonOperator(
         task_id = "extract_and_transform",
         python_callable=extract_and_transform,
         retries=3,
         retry_delay=timedelta(minutes=2)
     )
 
-    task2 = PythonOperator(
+    task3 = PythonOperator(
         task_id = "send_message_to_telebot",
         python_callable=send_message_to_telebot,
         retries = 3,
         retry_delay=timedelta(minutes=2),
-        op_kwargs={'input': task1.output}
+        op_kwargs={'input': task2.output}
     )
-    task1 >> task2
+    task1 >> task2 >> task3
