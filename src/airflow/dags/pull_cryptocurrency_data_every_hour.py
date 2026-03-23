@@ -54,25 +54,21 @@ with DAG(
         retries=3,
         retry_delay=timedelta(minutes=2)
     )
+
+    task2 = SQLExecuteQueryOperator(
+        task_id="truncate_raw_data_table",
+        conn_id="postgres",
+        sql="TRUNCATE TABLE raw.raw_data_stg;",
+        retries=2,
+        retry_delay=timedelta(minutes=1),
+    )
     
-    task2 = SQLInsertRowsOperator(
+    task3 = SQLInsertRowsOperator(
         task_id="insert_new_raw_data_into_stg_table",
         conn_id="postgres",
         table_name='raw.raw_data_stg',
         retries=2,
         retry_delay=timedelta(minutes=1),
-        preoperator=[
-            """
-            CREATE TABLE IF NOT EXISTS raw.raw_data_stg (
-                crypto_type VARCHAR(20),
-                usd REAL,
-                usd_24h_change REAL,
-                last_updated_at INTEGER,
-                time_update TIMESTAMPTZ
-            );
-            """,
-            "TRUNCATE TABLE raw.raw_data_stg;"
-        ],
         columns=['crypto_type',
                  'usd',
                  'usd_24h_change',
@@ -81,7 +77,7 @@ with DAG(
         rows=task1.output
     )
 
-    task3 = SQLExecuteQueryOperator(
+    task4 = SQLExecuteQueryOperator(
         task_id = "merge_data_into_raw_data_table",
         conn_id="postgres",
         sql="""
@@ -95,4 +91,4 @@ with DAG(
         retry_delay=timedelta(minutes=1),
     )
 
-    task1 >> task2 >> task3
+    task1 >> task2 >> task3 >> task4
