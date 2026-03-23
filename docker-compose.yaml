@@ -1,6 +1,6 @@
 services:
   airflow:
-    image: airflow:v0
+    image: loind31/airflow:v0
     container_name: airflow
     hostname: airflow
     env_file:

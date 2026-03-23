@@ -26,3 +26,24 @@ TRUNCATE TABLE raw.raw_data_stg;
 TRUNCATE TABLE raw.raw_data;
 SELECT * FROM raw.raw_data_stg;
 SELECT * FROM raw.raw_data;
+
+CREATE SCHEMA dwh;
+
+CREATE TABLE IF NOT EXISTS dwh.final_table(
+	crypto_type VARCHAR(20),
+	usd REAL,
+	date DATE
+);
+
+MERGE INTO dwh.final_table ft USING
+(
+	SELECT DISTINCT ON (rd.crypto_type)
+    rd.crypto_type,
+    rd.usd,
+    DATE(to_timestamp(rd.last_updated_at)) AS date
+	FROM raw.raw_data rd
+	ORDER BY rd.crypto_type, rd.last_updated_at DESC
+) rd
+ON ft.crypto_type = rd.crypto_type AND ft.date = rd.date
+WHEN NOT MATCHED THEN
+	INSERT (crypto_type, usd, date) VALUES (rd.crypto_type, rd.usd, rd.date);
