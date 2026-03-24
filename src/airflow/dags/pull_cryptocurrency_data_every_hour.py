@@ -6,6 +6,7 @@ import requests
 import os
 from typing import Dict, List, Tuple
 import logging
+from utils import send_telegram_alert
 
 
 log = logging.getLogger(__name__)
@@ -46,7 +47,8 @@ with DAG(
     dag_id="pull_cryptocurrency_data_every_hour",
     start_date=datetime(2024, 1, 1),
     schedule="@hourly",
-    catchup=False
+    catchup=False,
+    on_failure_callback=send_telegram_alert
 ) as dag:
     task1 = PythonOperator(
         task_id="get_data_from_source",

@@ -8,7 +8,7 @@ import os
 from typing import Dict, List
 import logging
 from openpyxl import Workbook
-from utils import adjust_columns
+from utils import adjust_columns, send_telegram_alert
 
 
 AIRFLOW_HOME = os.getenv("AIRFLOW_HOME")
@@ -173,7 +173,8 @@ with DAG(
     dag_id="update_final_table_and_send_mesage",
     start_date=datetime(2024, 1, 1),
     schedule="@daily",
-    catchup=False
+    catchup=False,
+    on_failure_callback=send_telegram_alert
 ) as dag:
 
     task1 = SQLExecuteQueryOperator(

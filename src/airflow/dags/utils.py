@@ -1,6 +1,8 @@
 from openpyxl.worksheet import worksheet
 from openpyxl.styles import Font, Alignment, PatternFill
 from openpyxl.formatting.rule import CellIsRule
+import telebot
+import os
 
 def adjust_columns(ws: worksheet, header_color: str, change_col: str | None = None) -> None:
     for cell in ws[1]:
@@ -47,3 +49,32 @@ def adjust_columns(ws: worksheet, header_color: str, change_col: str | None = No
                 max_length = max(max_length, len(str(cell.value)))
 
         ws.column_dimensions[col_letter].width = max_length + 4
+
+
+def send_telegram_alert(context):
+    """
+    context: Airflow cung cấp dict chứa thông tin task, dag, exception ...
+    """
+    # Thông tin từ context
+    dag_id = context.get('dag').dag_id
+    task_id = context.get('task_instance').task_id
+    execution_date = context.get('logical_date')
+    log_url = context.get('task_instance').log_url
+
+    # Token và chat_id Telegram
+    API_TOKEN = os.getenv("API_TOKEN")
+    CHANNEL_ID = os.getenv("CHANNEL_ID")
+
+    bot = telebot.TeleBot(API_TOKEN)
+
+    # Nội dung message
+    message = (
+        f"⚠️ Task Failed!\n"
+        f"DAG: {dag_id}\n"
+        f"Task: {task_id}\n"
+        f"Execution Date: {execution_date}\n"
+        f"Log: {log_url}"
+    )
+
+    bot.send_message(chat_id=CHANNEL_ID,
+                     text=message)
