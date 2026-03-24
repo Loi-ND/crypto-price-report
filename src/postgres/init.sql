@@ -16,16 +16,6 @@ CREATE TABLE IF NOT EXISTS raw.raw_data_stg (
 	time_update TIMESTAMPTZ
 );
 
-MERGE INTO raw.raw_data rd USING raw.raw_data_stg rds
-ON date_trunc('hour', rd.time_update) = date_trunc('hour', rds.time_update) and rd.crypto_type = rds.crypto_type
-WHEN NOT MATCHED THEN
-	INSERT (crypto_type, usd, usd_24h_change, last_updated_at, time_update)
-	VALUES (rds.crypto_type, rds.usd, rds.usd_24h_change, rds.last_updated_at, rds.time_update);
-
-TRUNCATE TABLE raw.raw_data_stg;
-TRUNCATE TABLE raw.raw_data;
-SELECT * FROM raw.raw_data_stg;
-SELECT * FROM raw.raw_data;
 
 CREATE SCHEMA dwh;
 
@@ -47,3 +37,14 @@ MERGE INTO dwh.final_table ft USING
 ON ft.crypto_type = rd.crypto_type AND ft.date = rd.date
 WHEN NOT MATCHED THEN
 	INSERT (crypto_type, usd, date) VALUES (rd.crypto_type, rd.usd, rd.date);
+
+MERGE INTO raw.raw_data rd USING raw.raw_data_stg rds
+ON date_trunc('hour', rd.time_update) = date_trunc('hour', rds.time_update) and rd.crypto_type = rds.crypto_type
+WHEN NOT MATCHED THEN
+	INSERT (crypto_type, usd, usd_24h_change, last_updated_at, time_update)
+	VALUES (rds.crypto_type, rds.usd, rds.usd_24h_change, rds.last_updated_at, rds.time_update);
+
+TRUNCATE TABLE raw.raw_data_stg;
+TRUNCATE TABLE raw.raw_data;
+SELECT * FROM raw.raw_data_stg;
+SELECT * FROM raw.raw_data;

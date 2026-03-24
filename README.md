@@ -22,6 +22,8 @@ An Apache Airflow pipeline for monitoring Bitcoin and Ethereum prices, storing d
 3. Run `docker-compose up -d`
 4. Access Airflow UI at `http://localhost:8080`
 
+## Warnings: Please run all script in `init.sql` to create schemas in postgresql before trigger any dag
+
 ## Project Structure
 
 - `docker-compose.yaml`: Services configuration
