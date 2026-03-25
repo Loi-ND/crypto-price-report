@@ -1,3 +1,3 @@
-from datetime import date
+from datetime import datetime
 
-print(f"{date.today()}")
+print(f"{datetime.now()}")
